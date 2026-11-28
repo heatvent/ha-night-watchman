@@ -143,7 +143,11 @@ Do not add the garage overhead door. Night Watchman will refuse to lock a device
 
 ## Credits
 
-Developed with [Cursor](https://cursor.com).
+Written by heatvent, developed with [Cursor](https://cursor.com) and [Claude Code](https://claude.com/claude-code).
+
+## License
+
+[MIT](LICENSE)
 
 ---
 
