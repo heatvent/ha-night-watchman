@@ -255,6 +255,18 @@ def _alarm_is_disarmed(hass: HomeAssistant, options: dict[str, Any]) -> bool:
     return state is not None and state.state.strip().casefold() == "disarmed"
 
 
+def _alarm_armed_by_others(hass: HomeAssistant, options: dict[str, Any]) -> bool:
+    """True when the selected alarm is already armed (or arming) and Night Watchman did not arm it."""
+    alarm_id = _away_alarm(options)
+    if not alarm_id:
+        return False
+    state = hass.states.get(alarm_id)
+    if state is None:
+        return False
+    token = state.state.strip().casefold()
+    return token.startswith(_ALARM_ARMED_PREFIX) or token in {"arming", "pending", "triggered"}
+
+
 def _notify_entity_id(hass: HomeAssistant, name: str) -> str | None:
     """Resolve a notify entity id such as email_group -> notify.email_group."""
     for candidate in (name if name.startswith("notify.") else f"notify.{name}", name):

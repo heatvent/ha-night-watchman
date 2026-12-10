@@ -61,7 +61,9 @@ When **Secure When Everyone Is Away** is on:
 6. After that same successful round, if you set a [Presence Simulation](https://github.com/slashback100/presence_simulation) switch, that switch is turned **on**.
 7. When someone comes home, the alarm is disarmed only if Night Watchman armed it. That fact is remembered across a restart, so a manual Away arm is left alone. Presence Simulation is turned **off**.
 
-There is no daytime clock for this path. People leaving is the trigger. While the house is already secured by this away path — Night Watchman finished a successful round, the quiet wait is in progress, Presence Simulation is on, or the selected alarm is armed in the chosen mode — night rounds are skipped so those systems can keep control.
+There is no daytime clock for this path. People leaving is the trigger. While the house is already secured by this away path — Night Watchman finished a successful round, the quiet wait is in progress, or Presence Simulation is on — night rounds are skipped so those systems can keep control.
+
+If the alarm was already armed by something else (another automation, a keypad) when the away round runs, the round still turns things off, checks the locks and starts Presence Simulation. It leaves the alarm as it is (notice: **Alarm already armed.**) and does not take it over, so it is not disarmed when someone comes home.
 
 Night Watchman does not send an alarm code. If your panel requires a code for service calls, allow code-less arm and disarm in that alarm integration. Prefer **Arm Mode: Away** so a normal night or home arm is not treated as the away path. An alarm you armed yourself is not disarmed when someone comes home.
 
