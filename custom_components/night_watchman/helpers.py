@@ -29,6 +29,11 @@ from .const import (
     LEGACY_INCLUDE_MONITORED_DEVICES,
     LEGACY_TURN_OFF_ENTITIES,
     DEFAULT_AWAY_ALARM_MODE,
+    DEFAULT_NIGHT_ARM_MODE,
+    NIGHT_ARM_MODES,
+    CONF_NIGHT_ALARM,
+    CONF_NIGHT_ARM,
+    CONF_NIGHT_ARM_MODE,
 )
 
 
@@ -283,6 +288,25 @@ def _away_alarm_mode(options: dict[str, Any]) -> str:
     section = _away_section(options)
     value = section.get(CONF_AWAY_ALARM_MODE, options.get(CONF_AWAY_ALARM_MODE, DEFAULT_AWAY_ALARM_MODE))
     return value if value in AWAY_ALARM_MODES else DEFAULT_AWAY_ALARM_MODE
+
+
+def _night_section(options: dict[str, Any]) -> dict[str, Any]:
+    nested = options.get(CONF_NIGHT_ALARM)
+    return nested if isinstance(nested, dict) else {}
+
+
+def _night_arm(options: dict[str, Any]) -> bool:
+    """Optional: arm the alarm panel once a night round finds the house still and secure. Off by default."""
+    section = _night_section(options)
+    if CONF_NIGHT_ARM in section:
+        return bool(section.get(CONF_NIGHT_ARM))
+    return bool(options.get(CONF_NIGHT_ARM, False))
+
+
+def _night_arm_mode(options: dict[str, Any]) -> str:
+    section = _night_section(options)
+    value = section.get(CONF_NIGHT_ARM_MODE, options.get(CONF_NIGHT_ARM_MODE, DEFAULT_NIGHT_ARM_MODE))
+    return value if value in NIGHT_ARM_MODES else DEFAULT_NIGHT_ARM_MODE
 
 
 def _needs_immediate_notice(summary: str) -> bool:

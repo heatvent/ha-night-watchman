@@ -29,6 +29,9 @@ CONF_AWAY_PEOPLE = "away_people"
 CONF_PRESENCE_SIMULATION = "presence_simulation_switch"
 CONF_AWAY_ALARM = "away_alarm"
 CONF_AWAY_ALARM_MODE = "away_alarm_mode"
+CONF_NIGHT_ALARM = "night_alarm"
+CONF_NIGHT_ARM = "night_arm"
+CONF_NIGHT_ARM_MODE = "night_arm_mode"
 
 # Older option keys kept for reading saved options.
 LEGACY_AWAY_KEEP_ON_LIGHTS = "away_keep_on_lights"
@@ -38,6 +41,8 @@ LEGACY_INCLUDE_MONITORED_DEVICES = "include_monitored_devices"
 
 AWAY_ALARM_MODES = ("away", "home", "night", "vacation")
 DEFAULT_AWAY_ALARM_MODE = "away"
+NIGHT_ARM_MODES = ("home", "night")
+DEFAULT_NIGHT_ARM_MODE = "home"
 
 SUBENTRY_LOCK = "lock_rule"
 SUBENTRY_REPORT = "report_open"

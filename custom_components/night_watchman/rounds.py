@@ -179,7 +179,9 @@ async def _run_round(
         summary = "All clear."
     else:
         summary = " ".join(parts)
-    return RoundOutcome(summary=summary, left_open=left_open, lock_failed=lock_failed)
+    return RoundOutcome(
+        summary=summary, left_open=left_open, lock_failed=lock_failed, lights_deferred=defer_lights
+    )
 
 
 async def _execute_round(

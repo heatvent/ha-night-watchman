@@ -28,6 +28,8 @@ from .helpers import (
     _clock_label,
     _last_due_minute,
     _minutes,
+    _night_arm,
+    _night_arm_mode,
     _positive_int,
     _presence_switch,
     _settings,
@@ -35,6 +37,7 @@ from .helpers import (
     round_is_due,
 )
 from .actions import (
+    _alarm_is_disarmed,
     _everyone_away,
     _notify,
     _presence_is_on,
@@ -43,6 +46,7 @@ from .actions import (
 )
 from .runtime import (
     NightWatchmanRuntime,
+    RoundOutcome,
     _away_already_secured,
     _remaining_quiet_seconds,
     _remember_activity,
@@ -243,9 +247,31 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
             lock_when_only_lights_active=True,
             notify_mode="failures",
         )
-        await _remember_night_round(local, outcome.summary, start, end)
+        summary = await _night_arm_after(options, local, outcome)
+        await _remember_night_round(local, summary, start, end)
         if is_last:
             await _send_night_summary(options, local, start, end, away=False)
+
+    async def _night_arm_after(options: dict[str, Any], local: datetime, outcome: RoundOutcome) -> str:
+        """Optional night arm. Only after a still, secure round with someone home and the panel disarmed.
+
+        Night Watchman never disarms a night arm. Morning disarm is left to the user's own automations.
+        """
+        if not _night_arm(options) or not outcome.still or not _alarm_is_disarmed(hass, options):
+            return outcome.summary
+        people = _away_people(options)
+        if people and _everyone_away(hass, people):
+            return outcome.summary
+        mode = _night_arm_mode(options)
+        if await _set_alarm(hass, options, True, mode=mode):
+            note = f"Alarm armed {mode.title()}."
+            _LOGGER.info("Night Watchman armed the alarm (%s) because the house is quiet and secure", mode)
+        else:
+            note = "Alarm arm failed."
+        await _notify(hass, options, note)
+        summary = f"{outcome.summary} {note}"
+        runtime.record_round(local, summary)
+        return summary
 
     async def _remember_night_round(local: datetime, summary: str, start: int, end: int) -> None:
         window_start = _window_start(local, start, end)
