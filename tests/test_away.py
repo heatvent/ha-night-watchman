@@ -55,7 +55,6 @@ async def test_away_round_runs_when_alarm_already_armed(
         calls.append(call.service)
 
     hass.services.async_register("light", "turn_off", _light_off)
-    hass.services.async_register("switch", "turn_on", _presence_on)
     for service in ("alarm_arm_away", "alarm_disarm"):
         hass.services.async_register("alarm_control_panel", service, _arm)
     async_mock_service(hass, "notify", "phones_group")
@@ -79,6 +78,8 @@ async def test_away_round_runs_when_alarm_already_armed(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    # Night Watchman's own switch platform loads the switch domain; register the mock after it.
+    hass.services.async_register("switch", "turn_on", _presence_on)
 
     # Everyone leaves; another automation arms Away 10 minutes later.
     hass.states.async_set(PERSON, "not_home")
