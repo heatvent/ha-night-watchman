@@ -213,12 +213,14 @@ def _alarm_matches_away_mode(hass: HomeAssistant, options: dict[str, Any]) -> bo
     return state.state.strip().casefold() == f"armed_{_away_alarm_mode(options)}"
 
 
-async def _set_alarm(hass: HomeAssistant, options: dict[str, Any], arm: bool) -> bool:
-    """Arm or disarm the selected alarm. Confirms the resulting state."""
+async def _set_alarm(
+    hass: HomeAssistant, options: dict[str, Any], arm: bool, mode: str | None = None
+) -> bool:
+    """Arm or disarm the selected alarm. Confirms the resulting state. mode defaults to the away mode."""
     alarm_id = _away_alarm(options)
     if not alarm_id:
         return False
-    mode = _away_alarm_mode(options)
+    mode = mode or _away_alarm_mode(options)
     expected = f"armed_{mode}" if arm else "disarmed"
     state = hass.states.get(alarm_id)
     if state is None or state.state in _IGNORED_ACTIVITY:
@@ -242,6 +244,15 @@ async def _set_alarm(hass: HomeAssistant, options: dict[str, Any], arm: bool) ->
             return True
     _LOGGER.error("Night Watchman alarm %s did not reach %s", alarm_id, expected)
     return False
+
+
+def _alarm_is_disarmed(hass: HomeAssistant, options: dict[str, Any]) -> bool:
+    """True only when the selected alarm reports disarmed (not arming, pending or triggered)."""
+    alarm_id = _away_alarm(options)
+    if not alarm_id:
+        return False
+    state = hass.states.get(alarm_id)
+    return state is not None and state.state.strip().casefold() == "disarmed"
 
 
 def _notify_entity_id(hass: HomeAssistant, name: str) -> str | None:

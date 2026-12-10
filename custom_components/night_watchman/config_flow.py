@@ -34,6 +34,9 @@ from .const import (
     CONF_KEEP_ON_LIGHTS,
     CONF_LEAVE_ON_WHEN_AWAY,
     CONF_MONITOR_ALL,
+    CONF_NIGHT_ALARM,
+    CONF_NIGHT_ARM,
+    CONF_NIGHT_ARM_MODE,
     CONF_NOTIFY_SERVICE,
     CONF_PRESENCE_SIMULATION,
     CONF_QUIET_MINUTES,
@@ -41,12 +44,14 @@ from .const import (
     CONF_TURN_OFF_ADDITIONAL_DEVICES,
     CONF_TURN_OFF_AT_NIGHT,
     DEFAULT_AWAY_ALARM_MODE,
+    DEFAULT_NIGHT_ARM_MODE,
     DOMAIN,
     LEGACY_AWAY_KEEP_ON_LIGHTS,
     LEGACY_INCLUDE_HOME_MODE_ONLY_LIGHTS,
     LEGACY_INCLUDE_MONITORED_DEVICES,
     LEGACY_TURN_OFF_ENTITIES,
     LOCK_SLOTS,
+    NIGHT_ARM_MODES,
 )
 
 _NOTIFY_SERVICE = re.compile(r"[a-z0-9_]+")
@@ -152,6 +157,10 @@ def _schedule_schema(defaults: dict[str, Any]) -> vol.Schema:
                 vol.Schema(_lock_slot_fields(defaults)),
                 {"collapsed": False},
             ),
+            vol.Required(CONF_NIGHT_ALARM): section(
+                vol.Schema(_night_fields(defaults)),
+                {"collapsed": False},
+            ),
             vol.Required("when_everyone_away"): section(
                 vol.Schema(_away_fields(defaults)),
                 {"collapsed": False},
@@ -241,6 +250,28 @@ def _away_fields(defaults: dict[str, Any]) -> dict[Any, Any]:
             )
         ),
         presence_field: selector.EntitySelector(selector.EntitySelectorConfig(domain="switch")),
+    }
+
+
+def _night_values(data: dict[str, Any]) -> tuple[bool, str]:
+    nested = data.get(CONF_NIGHT_ALARM) if isinstance(data.get(CONF_NIGHT_ALARM), dict) else {}
+    enabled = bool(nested.get(CONF_NIGHT_ARM, data.get(CONF_NIGHT_ARM, False)))
+    mode = nested.get(CONF_NIGHT_ARM_MODE, data.get(CONF_NIGHT_ARM_MODE, DEFAULT_NIGHT_ARM_MODE))
+    return enabled, mode if mode in NIGHT_ARM_MODES else DEFAULT_NIGHT_ARM_MODE
+
+
+def _night_fields(defaults: dict[str, Any]) -> dict[Any, Any]:
+    """Optional night arm: the Alarm Panel (chosen under When Everyone Is Away) once the house is still."""
+    enabled, mode = _night_values(defaults)
+    return {
+        vol.Required(CONF_NIGHT_ARM, default=enabled): selector.BooleanSelector(),
+        vol.Required(CONF_NIGHT_ARM_MODE, default=mode): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=list(NIGHT_ARM_MODES),
+                mode=selector.SelectSelectorMode.DROPDOWN,
+                translation_key=CONF_NIGHT_ARM_MODE,
+            )
+        ),
     }
 
 
@@ -338,6 +369,10 @@ def _normalize_submission(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_AWAY_ALARM_MODE: mode,
         CONF_PRESENCE_SIMULATION: presence,
     }
+    night_enabled, night_mode = _night_values(data)
+    data[CONF_NIGHT_ARM] = night_enabled
+    data[CONF_NIGHT_ARM_MODE] = night_mode
+    data[CONF_NIGHT_ALARM] = {CONF_NIGHT_ARM: night_enabled, CONF_NIGHT_ARM_MODE: night_mode}
     service = _clean_notify(data.get(CONF_NOTIFY_SERVICE))
     data[CONF_NOTIFY_SERVICE] = service or "phones_group"
     data[CONF_DOORS_TO_LOCK] = stored_section

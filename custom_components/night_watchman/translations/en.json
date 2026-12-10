@@ -45,6 +45,18 @@
               "contact_entity_4": "Door Contact 4"
             }
           },
+          "night_alarm": {
+            "name": "At Night",
+            "description": "Optional. Arms the Alarm Panel chosen under When Everyone Is Away once a night round finds the house still. Night Watchman never disarms a night arm; use your own morning automation for that.",
+            "data": {
+              "night_arm": "Arm When the House Is Still",
+              "night_arm_mode": "Night Arm Mode"
+            },
+            "data_description": {
+              "night_arm": "After a night round with no motion, door or light change during the quiet period, every door with a lock closed and locked, someone home and the panel disarmed, the panel is armed. Checked again on every round until it is armed.",
+              "night_arm_mode": "Home is usual: doors and windows armed, inside motion ignored."
+            }
+          },
           "when_everyone_away": {
             "name": "When Everyone Is Away",
             "description": "Optional. Triggered when people leave, not by the night schedule. Leave this off if you already have other home and away automations.",
@@ -141,6 +153,18 @@
               "contact_entity_4": "Door Contact 4"
             }
           },
+          "night_alarm": {
+            "name": "At Night",
+            "description": "Optional. Arms the Alarm Panel chosen under When Everyone Is Away once a night round finds the house still. Night Watchman never disarms a night arm; use your own morning automation for that.",
+            "data": {
+              "night_arm": "Arm When the House Is Still",
+              "night_arm_mode": "Night Arm Mode"
+            },
+            "data_description": {
+              "night_arm": "After a night round with no motion, door or light change during the quiet period, every door with a lock closed and locked, someone home and the panel disarmed, the panel is armed. Checked again on every round until it is armed.",
+              "night_arm_mode": "Home is usual: doors and windows armed, inside motion ignored."
+            }
+          },
           "when_everyone_away": {
             "name": "When Everyone Is Away",
             "description": "Optional. Triggered when people leave, not by the night schedule. Leave this off if you already have other home and away automations.",
@@ -172,6 +196,12 @@
         "home": "Home",
         "night": "Night",
         "vacation": "Vacation"
+      }
+    },
+    "night_arm_mode": {
+      "options": {
+        "home": "Home",
+        "night": "Night"
       }
     }
   }

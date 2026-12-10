@@ -32,6 +32,7 @@ class RoundOutcome:
     summary: str
     left_open: list[str] = field(default_factory=list)
     lock_failed: list[str] = field(default_factory=list)
+    lights_deferred: bool = False
 
     @property
     def skipped(self) -> bool:
@@ -43,6 +44,11 @@ class RoundOutcome:
         if self.skipped or self.left_open or self.lock_failed:
             return False
         return not self.summary.startswith("Round failed")
+
+    @property
+    def still(self) -> bool:
+        """Secure, and no light changed during the quiet period either."""
+        return self.secure and not self.lights_deferred
 
 
 def _away_already_secured(hass: HomeAssistant, runtime: NightWatchmanRuntime, options: dict[str, Any]) -> bool:

@@ -36,6 +36,17 @@ By default, rounds run inside a night window. The defaults are 1:00 AM through 5
 
 A night round notifies you immediately only when something needs attention: a lock failed, a door is still open, a turn-off failed, or the round itself failed. Skipped and all-clear rounds wait. After the last slot (5:00 AM with the defaults) you get one **Night summary** of every round that ran. That log is kept across a restart inside the same night window. If everyone was away and no night round ran, the summary says so.
 
+### Arm at night when the house is still (optional)
+
+Turn on **Arm When the House Is Still** (in the **At Night** section) to have a night round arm the Alarm Panel you chose under When Everyone Is Away. It arms only when all of these hold:
+
+- the round was not skipped: no monitored motion or door change during the quiet period, and no monitored light changed either;
+- every door with a lock is closed and locked, and no lock failed;
+- someone on the People Who Must Be Away list is home (the away path owns an empty house);
+- the panel reports **disarmed** (never while arming, pending, triggered or already armed).
+
+If a round finds the house still busy, the next round tries again. The mode is Home (default) or Night. You get an **Alarm armed Home** notice, or **Alarm arm failed**. Night Watchman never disarms a night arm: turning it off in the morning is left to you or your own automation.
+
 ### Away when everyone leaves (optional)
 
 Off by default, so other home and away automations are left alone.
@@ -130,6 +141,8 @@ Copy only `custom_components/night_watchman` into your Home Assistant `custom_co
 | Lights to Leave On When Away | In When Everyone Is Away. Outdoor groups such as Front Yard and Backyard. Not activity. Left alone when everyone leaves. |
 | Alarm Panel | Optional. Armed after a successful away secure round. Disarmed when someone comes home only if Night Watchman armed it, including after a restart. No code is sent. |
 | Arm Mode | Away, Home, Night, or Vacation. Default Away. Prefer Away. Only that armed state counts as “already secured” for skipping night rounds. |
+| Arm When the House Is Still | In At Night. Off by default. Arms the Alarm Panel after a still, secure night round with someone home. Never disarms. |
+| Night Arm Mode | Home (default) or Night. |
 | Presence Simulation Switch | Optional. Turned on after a successful away secure round. Turned off when someone comes home. |
 
 Do not add the garage overhead door. Night Watchman will refuse to lock a device whose name says overhead, and it never closes a cover.
