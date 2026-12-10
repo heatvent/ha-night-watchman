@@ -31,8 +31,11 @@ PERSON = "person.someone"
 
 
 async def test_away_round_runs_when_alarm_already_armed(
-    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, monkeypatch
 ) -> None:
+    # Frozen test time never lets the short confirm sleeps finish; make them instant.
+    monkeypatch.setattr("custom_components.night_watchman.actions._LOCK_CONFIRM_DELAY", 0)
+    monkeypatch.setattr("custom_components.night_watchman.actions._ALARM_CONFIRM_DELAY", 0)
     freezer.move_to(dt_util.as_local(dt_util.utcnow()).replace(hour=10, minute=0, second=0, microsecond=0))
     hass.states.async_set(ALARM, "disarmed")
     hass.states.async_set(LIGHT, "on")
