@@ -37,6 +37,7 @@ from .helpers import (
     round_is_due,
 )
 from .actions import (
+    _alarm_armed_by_others,
     _alarm_is_disarmed,
     _everyone_away,
     _notify,
@@ -137,7 +138,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         runtime.away_secured = True
         await _notify(hass, options, outcome.summary)
         follow_ups: list[str] = []
-        if _away_alarm(options):
+        if _away_alarm(options) and _alarm_armed_by_others(hass, options):
+            # Someone else armed it first. Leave it as it is and do not take it over,
+            # so Night Watchman will not disarm it when someone comes home.
+            follow_ups.append("Alarm already armed.")
+        elif _away_alarm(options):
             if await _set_alarm(hass, options, True):
                 runtime.away_alarm_managed = True
                 await _save_state()

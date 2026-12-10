@@ -20,7 +20,6 @@ from .actions import (
     _IGNORED_ACTIVITY,
     _SELF_ACTION_GRACE,
     _activity_stamp,
-    _alarm_matches_away_mode,
     _presence_is_on,
 )
 
@@ -52,12 +51,12 @@ class RoundOutcome:
 
 
 def _away_already_secured(hass: HomeAssistant, runtime: NightWatchmanRuntime, options: dict[str, Any]) -> bool:
-    """True when this away pass already finished, or PS/alarm still show the house secured."""
-    return (
-        runtime.away_secured
-        or _presence_is_on(hass, options)
-        or _alarm_matches_away_mode(hass, options)
-    )
+    """True when this away pass already finished, or Presence Simulation still shows it ran.
+
+    An alarm armed by someone else (another automation, a keypad) does not count: the
+    away round still turns things off, checks the locks and starts Presence Simulation.
+    """
+    return runtime.away_secured or _presence_is_on(hass, options)
 
 
 def _should_disarm_alarm(runtime: NightWatchmanRuntime) -> bool:
