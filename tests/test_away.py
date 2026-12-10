@@ -93,7 +93,7 @@ async def test_away_round_runs_when_alarm_already_armed(
     await hass.async_block_till_done()
 
     assert "light_off" in calls
-    assert "presence_on" in calls
+    assert "presence_on" in calls, (calls, entry.runtime_data.last_round_summary, entry.runtime_data.away_secured, hass.states.get(PRESENCE))
     assert "alarm_arm_away" not in calls
     assert entry.runtime_data.away_alarm_managed is False
 
